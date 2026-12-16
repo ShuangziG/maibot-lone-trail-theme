@@ -2,6 +2,18 @@
 
 MaiBot Dashboard 的一张「界面风格」卡片，题材取自《明日方舟》四周年活动「孤星 / LONE TRAIL」。
 
+## 界面预览
+
+下面是孤星主题下的 MaiBot Dashboard 总览页：同一套布局在浅色「聚酯白」与深色「无尽黑夜」下的样子。
+
+**浅色 · 聚酯白**
+
+<a href="docs/images/webui-light.png"><img src="docs/images/webui-light.png" width="880" alt="孤星主题下的 MaiBot Dashboard 总览页（浅色 · 聚酯白）"></a>
+
+**深色 · 无尽黑夜**
+
+<a href="docs/images/webui-dark.png"><img src="docs/images/webui-dark.png" width="880" alt="孤星主题下的 MaiBot Dashboard 总览页（深色 · 无尽黑夜）"></a>
+
 孤星讲的是莱茵生命总辖克丽斯腾·莱特独自撕开天幕、化作一颗卫星升空的故事。所以这套主题不是
 「太空控制台」，而是**一把高度计**：
 

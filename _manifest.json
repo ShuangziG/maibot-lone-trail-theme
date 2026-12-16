@@ -3,7 +3,7 @@
   "id": "maibot-lone-trail-theme",
   "name": "孤星主题",
   "version": "0.3.1",
-  "description": "MaiBot Dashboard 的注入式 WebUI 主题，题材取自《明日方舟》四周年活动「孤星 / LONE TRAIL」。浅色是活动主页那套微微泛黄的聚酯白，深色是 S 关那套无尽黑夜里的极简白色符号；青黄红三色条贯穿版面，橙色只留给可操作与当前项。主区背后是顶上一道半调天幕与右缘一把高度计（6152 已知极限 / 6972 星荚，尺顶是孤星），侧栏底部是同一把高度计的仪表板。作为界面风格的一张卡片供用户选择：未选中时界面与官方完全一致，选中后生效；七个外观开关（accent/tone/stripe/crt/density/motion/dock）热更新即时生效。",
+  "description": "MaiBot Dashboard 的注入式 WebUI 主题，题材取自《明日方舟》四周年活动「孤星 / LONE TRAIL」。作为界面风格的一张卡片供用户选择：未选中时界面与官方完全一致，选中后生效。",
   "author": {
     "name": "Evil双子",
     "url": "https://github.com/ShuangziG"
