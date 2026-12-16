@@ -1,0 +1,218 @@
+/* 孤星主题：通用控件（10-controls）
+ * 职责：卡片、按钮、输入、标签页、表格、徽标、状态、开关、复选 / 单选、滑杆、进度、弹层、提示条。
+ * 与邻片的关系：外壳在 00-shell；侧栏里的控件不需要单独覆盖 —— preamble 在
+ * [data-observation-sidebar] 上把 --lt-* 整套翻成了深色，这一片的规则自动跟着走。
+ * 本片纪律：
+ *   - 只写 var(--lt-*) 与宿主 token，不写死任何可配置色值；
+ *   - 不靠 !important：门控前缀已经把特异性抬到宿主 Tailwind 工具类之上；
+ *   - 选择器里不写带逗号的 :is() / :not()（门控层按逗号切分选择器列表）。
+ * 取向：迪特·拉姆那套「少即是好」—— 控件只留一道边、一层底，橙色只给可操作与当前项。
+ */
+
+/* ============ 1. 卡片 ============ */
+[data-dashboard-card='true'] {
+  background: var(--lt-panel);
+  border: 1px solid var(--lt-line);
+  border-radius: 8px;
+  box-shadow: var(--lt-shadow-card);
+  color: var(--lt-ink);
+}
+
+/* ============ 2. 按钮 ============ */
+[data-dashboard-button='true'] {
+  border-radius: 6px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+/* 主按钮（宿主 default 变体带 bg-primary）：橙底墨字 —— 橙色只给可操作的主操作 */
+[data-dashboard-button='true'].bg-primary {
+  background: var(--lt-accent);
+  color: var(--lt-on-accent);
+  box-shadow: none;
+}
+[data-dashboard-button='true'].bg-primary:hover {
+  background: var(--lt-accent-deep);
+}
+/* 描边按钮 */
+[data-dashboard-button='true'].bg-background {
+  background: var(--lt-panel);
+  border-color: var(--lt-line-2);
+}
+
+/* ============ 3. 输入 ============ */
+[data-dashboard-input='true'],
+[data-dashboard-select-trigger='true'],
+[data-dashboard-main='true'] textarea {
+  background: var(--lt-well);
+  border: 1px solid var(--lt-line-2);
+  border-radius: 6px;
+  color: var(--lt-ink);
+  box-shadow: none;
+}
+[data-dashboard-input='true']::placeholder,
+[data-dashboard-main='true'] textarea::placeholder {
+  color: var(--lt-ink-2);
+}
+[data-dashboard-input='true']:focus-visible,
+[data-dashboard-select-trigger='true']:focus-visible,
+[data-dashboard-main='true'] textarea:focus-visible {
+  border-color: var(--lt-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--lt-accent) 26%, transparent);
+}
+
+/* ============ 4. 标签页 ============ */
+[data-dashboard-tabs-list='true'] {
+  background: var(--lt-paper-2);
+  border: 1px solid var(--lt-line);
+  border-radius: 8px;
+  padding: 3px;
+  gap: 2px;
+}
+[data-dashboard-tabs-trigger='true'] {
+  border-radius: 6px;
+  color: var(--lt-ink-2);
+  font-weight: 600;
+}
+[data-dashboard-tabs-trigger='true'][data-state='active'] {
+  background: var(--lt-panel);
+  color: var(--lt-ink);
+  box-shadow: inset 0 -2px 0 var(--lt-accent);
+}
+
+/* ============ 5. 表格 ============ */
+[data-dashboard-table='true'] {
+  color: var(--lt-ink);
+}
+[data-dashboard-table-head='true'] {
+  color: var(--lt-ink-2);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+[data-dashboard-table-row='true'] {
+  border-color: var(--lt-line);
+}
+[data-dashboard-table-row='true']:hover {
+  background: var(--lt-paper-2);
+}
+
+/* ============ 6. 徽标与状态 ============ */
+[data-dashboard-badge='true'] {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+/* 状态徽标：运行 = 青，加载 = 黄，停止 = 红；文字与边框同色，底色是同色淡填充 */
+[data-dashboard-status-badge='true'] {
+  border: 1px solid var(--lt-line-2);
+  background: var(--lt-paper-2);
+  color: var(--lt-ink);
+  box-shadow: none;
+  font-weight: 700;
+}
+[data-dashboard-status-badge='true'][data-state='running'] {
+  border-color: var(--lt-teal-ink);
+  color: var(--lt-teal-ink);
+  background: color-mix(in srgb, var(--lt-teal-ink) 14%, transparent);
+}
+[data-dashboard-status-badge='true'][data-state='loading'] {
+  border-color: var(--lt-amber-ink);
+  color: var(--lt-amber-ink);
+  background: color-mix(in srgb, var(--lt-amber-ink) 16%, transparent);
+}
+[data-dashboard-status-badge='true'][data-state='stopped'] {
+  border-color: var(--lt-crimson-ink);
+  color: var(--lt-crimson-ink);
+  background: color-mix(in srgb, var(--lt-crimson-ink) 14%, transparent);
+}
+[data-dashboard-status-dot='true'] {
+  border-radius: 9999px;
+}
+[data-dashboard-status-dot='true'][data-state='running'] {
+  background: var(--lt-teal-ink);
+}
+[data-dashboard-status-dot='true'][data-state='loading'] {
+  background: var(--lt-amber-ink);
+}
+[data-dashboard-status-dot='true'][data-state='stopped'] {
+  background: var(--lt-crimson-ink);
+}
+
+/* ============ 7. 开关 / 复选 / 单选 / 滑杆 / 进度 ============ */
+[data-dashboard-switch='true'] {
+  background: var(--lt-paper-2);
+  border: 1px solid var(--lt-line-2);
+  box-shadow: none;
+}
+[data-dashboard-switch='true'][data-state='checked'] {
+  background: var(--lt-accent);
+  border-color: var(--lt-accent);
+}
+[data-dashboard-switch-thumb='true'] {
+  background: var(--lt-panel);
+  box-shadow: none;
+}
+[data-dashboard-checkbox='true'] {
+  background: var(--lt-well);
+  border: 1px solid var(--lt-line-2);
+  border-radius: 4px;
+  box-shadow: none;
+}
+[data-dashboard-checkbox='true'][data-state='checked'] {
+  background: var(--lt-accent);
+  border-color: var(--lt-accent);
+  color: var(--lt-on-accent);
+}
+[data-dashboard-radio-item='true'][data-state='checked'] {
+  background: color-mix(in srgb, var(--lt-accent) 14%, transparent);
+  color: var(--lt-ink);
+}
+[data-dashboard-radio-item='true'][data-state='checked'] [data-dashboard-radio-indicator='true'] {
+  border-color: var(--lt-accent);
+}
+[data-dashboard-slider-track='true'] {
+  background: var(--lt-paper-2);
+  border-radius: 9999px;
+}
+[data-dashboard-slider-range='true'] {
+  background: var(--lt-accent);
+}
+[data-dashboard-slider-thumb='true'] {
+  background: var(--lt-panel);
+  border: 2px solid var(--lt-accent);
+  box-shadow: none;
+}
+[data-dashboard-progress='true'] {
+  background: var(--lt-paper-2);
+  border-radius: 9999px;
+}
+[data-dashboard-progress-indicator='true'] {
+  background: var(--lt-accent);
+}
+
+/* ============ 8. 弹层 / 下拉 / 提示条 ============ */
+[data-dashboard-dialog-content='true'],
+[data-dashboard-floating-content='true'],
+[data-dashboard-select-content='true'] {
+  background: var(--lt-panel);
+  color: var(--lt-ink);
+  border: 1px solid var(--lt-line-2);
+  border-radius: 10px;
+  box-shadow: var(--lt-shadow-float);
+}
+[data-dashboard-select-item='true'] {
+  border-radius: 6px;
+}
+[data-dashboard-select-item='true'][data-state='checked'] {
+  background: color-mix(in srgb, var(--lt-accent) 16%, transparent);
+  color: var(--lt-ink);
+}
+[data-dashboard-toast='true'] {
+  background: var(--lt-panel);
+  color: var(--lt-ink);
+  border: 1px solid var(--lt-line-2);
+  border-radius: 10px;
+  box-shadow: var(--lt-shadow-float);
+}
+[data-dashboard-alert='true'] {
+  border-radius: 8px;
+}

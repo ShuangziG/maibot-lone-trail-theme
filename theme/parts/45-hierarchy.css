@@ -1,0 +1,279 @@
+/* 孤星主题：主区层次（45-hierarchy）
+ * 职责：让主界面有层次 —— 四级标题各有一套标记，卡片 / 分区面板 / 看板模块分层，
+ *   数字与编号走等宽，表单行与表格头有底带。
+ *
+ * 四级标题（从大到小，标记语言不混用）：
+ *   L1 页标题   h1                        标题字体 + 左侧三色竖条 + 色度偏移（青左、红右下的套印错位）
+ *   L2 小标题   分区标题 / 看板模块标题    先锋派字体 + 宽字距 + 三色细条（表单分区再带两位编号）
+ *   L3 卡片标题 [data-dashboard-card-title] 先锋派字体 + 加粗，不加条（头带与接缝已经交代层级）
+ *   L4 行标签   [data-form-row-label]      加粗、墨色，压在说明文字之上
+ *
+ * 与邻片的关系：页标题与卡片标题的字体在 00-shell；控件皮肤在 10-controls；
+ * 三色条在 30-stripe；天幕与高度计在 40-sky；侧栏面板在 50-dock。本片只加层次，不改配色。
+ * 本片纪律：颜色只走 var(--lt-*)；橙色不进门（橙只给可操作与当前项）；
+ *   宿主把「界面风格」相关的规则挂在 :root[data-dashboard-style=…] 上（特异性比门控前缀还高），
+ *   所以覆盖看板变量与分区标题描边时用 !important，其余靠门控前缀即可。
+ */
+
+/* ============ 1. L1 页标题 ============ */
+/* 三色竖条：概念图里标题旁那条青黄红，页标题是全页唯一带它的标题 */
+[data-dashboard-main='true'] h1::before {
+  content: '';
+  display: inline-block;
+  width: 4px;
+  height: 0.82em;
+  margin-right: 0.5rem;
+  border-radius: 1px;
+  background: linear-gradient(
+    180deg,
+    var(--lt-teal) 0 33.333%,
+    var(--lt-amber) 33.333% 66.666%,
+    var(--lt-crimson) 66.666% 100%
+  );
+  vertical-align: -0.06em;
+}
+/* 色度偏移：青往左、红往右下各错开一点 —— 磁带色度信号串扰的那种套印错位，
+   概念图里米白标题的红色偏移阴影与左侧青色偏移就是这么来的。 */
+[data-dashboard-main='true'] h1 {
+  text-shadow:
+    -0.045em 0 0 color-mix(in srgb, var(--lt-teal-ink) 60%, transparent),
+    0.05em 0.05em 0 color-mix(in srgb, var(--lt-crimson-ink) 55%, transparent);
+}
+/* 标题下的说明：限宽，别拉满整行 */
+[data-dashboard-main='true'] h1 + p {
+  max-width: 68ch;
+  color: var(--lt-ink-2);
+}
+
+/* ============ 2. L2 小标题：分区标题 ============ */
+/* 宿主 1.10.10 里的小标题有五种写法，统一成一套「片头码」外观：
+   表单分区 h3 / 分区面板 h2 / 聊天设置 h3 / 插件统计 h4 / 页面里裸的 h2 h3。 */
+[data-form-section-heading='true'] > h3,
+[data-section-part='heading'] > h2,
+[data-chat-settings-heading='true'],
+[data-plugin-stats-heading='true'],
+[data-dashboard-main='true'] h2:not([data-dashboard-card='true'] h2):not([data-section-part='heading'] h2),
+[data-dashboard-main='true'] h3:not([data-dashboard-card='true'] h3):not([data-form-section-heading='true'] h3) {
+  font-family: var(--lt-sub);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--lt-ink);
+}
+/* 三色细条：L2 的统一标记（看板模块标题除外 —— 它前面已经有编号位） */
+[data-form-section-heading='true'] > h3::before,
+[data-section-part='heading'] > h2::before,
+[data-chat-settings-heading='true']::before,
+[data-plugin-stats-heading='true']::before,
+[data-dashboard-main='true'] h2:not([data-dashboard-card='true'] h2):not([data-section-part='heading'] h2)::before,
+[data-dashboard-main='true'] h3:not([data-dashboard-card='true'] h3):not([data-form-section-heading='true'] h3)::before {
+  content: '';
+  display: inline-block;
+  width: 3px;
+  height: 0.82em;
+  margin-right: 0.5rem;
+  border-radius: 1px;
+  background: linear-gradient(
+    180deg,
+    var(--lt-teal) 0 33.333%,
+    var(--lt-amber) 33.333% 66.666%,
+    var(--lt-crimson) 66.666% 100%
+  );
+  vertical-align: -0.06em;
+}
+
+/* 表单分区：编号 + 描边上的三色标签
+   编号靠 CSS 计数器（每个分区自增），从主区起算；分区标题的底边加一段三色「游标」，
+   让一长串表单能一眼分出段落。 */
+[data-dashboard-main='true'] {
+  counter-reset: lt-section;
+}
+[data-form-section='true'] {
+  counter-increment: lt-section;
+}
+[data-form-section-heading='true'] {
+  position: relative;
+  border-bottom: 1px solid var(--lt-line-2);
+}
+[data-form-section-heading='true']::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 2.75rem;
+  height: 3px;
+  border-radius: 1px;
+  background: linear-gradient(
+    90deg,
+    var(--lt-teal) 0 33.333%,
+    var(--lt-amber) 33.333% 66.666%,
+    var(--lt-crimson) 66.666% 100%
+  );
+}
+[data-form-section-heading='true'] > h3::before {
+  content: counter(lt-section, decimal-leading-zero);
+  width: auto;
+  height: auto;
+  padding-left: 0.4375rem;
+  background: linear-gradient(
+      180deg,
+      var(--lt-teal) 0 33.333%,
+      var(--lt-amber) 33.333% 66.666%,
+      var(--lt-crimson) 66.666% 100%
+    )
+    0 50% / 3px 0.82em no-repeat;
+  font-family: var(--lt-code);
+  font-size: 0.6875rem;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  color: var(--lt-ink-2);
+  vertical-align: 0.08em;
+}
+/* 分区说明（标题右侧的操作区）保持原样；折叠分区的箭头转成青色 */
+[data-fold-trigger='true'][aria-expanded='true'] [data-fold-chevron='true'] {
+  color: var(--lt-teal-ink);
+}
+
+/* 分区面板（管理类页面）：头带 + 标题 + 说明 + 凹槽分隔线 */
+[data-section-part='header'] {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--lt-paper-2) 85%, transparent), transparent);
+}
+[data-section-part='description'] {
+  color: var(--lt-ink-2);
+  font-size: 0.8125rem;
+}
+[data-section-part='leading'] {
+  color: var(--lt-teal-ink);
+}
+
+/* ============ 3. L3 卡片：头带 + 接缝 ============ */
+/* 卡片本身：面板底 + 1px 边 + 顶上一道高光，读得出「盖在纸面上」 */
+[data-dashboard-card='true'] {
+  box-shadow: var(--lt-shadow-card), inset 0 1px 0 color-mix(in srgb, var(--lt-ink) 7%, transparent);
+}
+/* 头带：比卡片底亮一档，向下淡出；底边一道接缝把标题区与内容区切开 */
+[data-dashboard-card-header='true'] {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--lt-paper-2) 90%, transparent), transparent 140%);
+  border-bottom: 1px solid var(--lt-line);
+}
+[data-dashboard-card-title='true'] {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+/* 宿主给内容区的是 pt-0（紧贴标题），有接缝之后要补回上边距 */
+[data-dashboard-card-content='true'] {
+  padding-top: 1rem;
+}
+[data-dashboard-card-footer='true'] {
+  border-top: 1px dashed var(--lt-line);
+  padding-top: 0.875rem;
+}
+
+/* ============ 4. L4 表单行 ============ */
+[data-form-row-label='true'] {
+  color: var(--lt-ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+[data-form-row='true'] + [data-form-row='true'] {
+  border-top-color: var(--lt-line);
+}
+[data-form-column='true'] + [data-form-column='true'] {
+  border-left-color: var(--lt-line-2);
+}
+
+/* ============ 5. 看板（首页模块） ============ */
+/* 宿主把这套外观写成一组 --board-* 变量（定义在 :root 与 :root[data-dashboard-style=…] 上），
+   这里整体换成主题的色与字体；模块 → 屏幕两层（屏幕是凹进去的舱窗）。 */
+html {
+  --board-module-bg: var(--lt-panel) !important;
+  --board-module-border: 1px solid var(--lt-line) !important;
+  --board-module-radius: 8px !important;
+  --board-module-shadow: var(--lt-shadow-card) !important;
+  --board-screen-bg: var(--lt-well) !important;
+  --board-screen-border: 1px solid var(--lt-line) !important;
+  --board-screen-radius: 6px !important;
+  --board-screen-padding: 0.625rem 0.75rem !important;
+  --board-ink: var(--lt-ink) !important;
+  --board-dim: var(--lt-ink-2) !important;
+  --board-rule: 1px solid var(--lt-line) !important;
+  --board-accent: var(--lt-teal-ink) !important;
+  --board-number-font: var(--lt-display) !important;
+  --board-code-font: var(--lt-code) !important;
+}
+/* 模块头：编号 + 标题一行，底下一道接缝 */
+[data-board-module-head='true'] {
+  padding-bottom: 0.375rem;
+  border-bottom: 1px solid var(--lt-line);
+}
+[data-board-module-code='true'] {
+  display: inline;
+  color: var(--lt-ink-2);
+  font-family: var(--lt-code);
+  font-size: 0.6875rem;
+  letter-spacing: 0.16em;
+}
+[data-board-module-title='true'] {
+  color: var(--lt-ink);
+  font-family: var(--lt-sub);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+/* 大数字用标题字体，标签用等宽小字 —— 一眼分得出「值」与「名」 */
+[data-board-number='true'] {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+[data-board-label='true'] {
+  color: var(--lt-ink-2);
+  font-family: var(--lt-code);
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+/* 看板分隔条：编号 + 一条虚线（现代风格下宿主把编号藏了，这里放出来） */
+[data-board-rule-code='true'] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--lt-ink-2);
+  font-family: var(--lt-code);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+}
+[data-board-rule-code='true']::before {
+  content: '';
+  width: 3px;
+  height: 0.82em;
+  border-radius: 1px;
+  background: linear-gradient(
+    180deg,
+    var(--lt-teal) 0 33.333%,
+    var(--lt-amber) 33.333% 66.666%,
+    var(--lt-crimson) 66.666% 100%
+  );
+}
+[data-board-rule-line='true'] {
+  border-top: 1px dashed var(--lt-line-2);
+}
+[data-board-badge='true'] {
+  background: var(--lt-teal-ink);
+  color: var(--lt-on-ink);
+}
+
+/* ============ 6. 表格头带 ============ */
+[data-dashboard-table-head='true'] {
+  background: color-mix(in srgb, var(--lt-paper-2) 75%, transparent);
+}
+[data-dashboard-table-head='true'] [data-dashboard-table-header='true'] {
+  color: var(--lt-ink-2);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}

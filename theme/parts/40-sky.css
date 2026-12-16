@@ -1,0 +1,69 @@
+/* 孤星主题：天幕与高度计（40-sky）
+ * 职责：主区背后那层「先驱计划」的布景 —— 顶上一道半调天幕（百叶帘 / 光栅那种重复结构）、
+ *   胶片偏绿的光晕，以及右缘一把高度计：刻度、6152 已知极限的虚线、6972 星荚的三色横带，
+ *   带子之上是那颗孤星和一道竖向光芒（PV 里三个人都奔向的那道光）。
+ * 开关：html[data-lt-stripe='on']，与三色条同一个开关。
+ * 与邻片的关系：两块布景都挂在 [data-dashboard-shell] 的两个伪元素上 —— 宿主没有占用它们。
+ *   shell 不滚动（overflow:hidden 的 flex 容器），所以伪元素跟着视口固定；
+ *   主区是滚动容器，画在主区背景层上的东西会随内容一起滚走，因此不用主区背景。
+ *   00-shell 把主区底色设成透明，shell 的纸色从底下透上来；伪元素 z-index:0，
+ *   侧栏（z-index:20）与主区（z-index:10）都盖在它上面。
+ * 本片纪律：颜色只走 --lt-*；刻度与标注的位置是固定距离（不随窗口高度伸缩），
+ *   这样 6972 与 6152 永远落在长刻度上。
+ */
+
+/* ============ 1. 天幕：顶部三色带 + 半调点阵 + 胶片绿光晕 ============ */
+/* 半调点阵向下淡出（mask），顶部 3px 的三色带不受 mask 影响 */
+html[data-lt-stripe='on'] [data-dashboard-shell='true']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(
+        90deg,
+        var(--lt-teal) 0 33.333%,
+        var(--lt-amber) 33.333% 66.666%,
+        var(--lt-crimson) 66.666% 100%
+      )
+      0 0 / 100% 3px no-repeat,
+    radial-gradient(circle, var(--lt-dot) 0 1px, transparent 1.6px) 0 3px / 8px 8px,
+    radial-gradient(ellipse 62% 42% at 74% 0%, var(--lt-cast-soft), transparent 72%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0 3px, rgba(0, 0, 0, 0.85) 3px, transparent 44%);
+  mask-image: linear-gradient(180deg, #000 0 3px, rgba(0, 0, 0, 0.85) 3px, transparent 44%);
+}
+
+/* ============ 2. 高度计：右缘一把尺，尺顶是孤星 ============ */
+/* 刻度密度：短刻度每 8px、长刻度每 40px；6972 落在 5rem（长刻度）、6152 落在 10rem（长刻度）。 */
+html[data-lt-stripe='on'] [data-dashboard-shell='true']::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 3.25rem;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    /* 6972 星荚：三色横带 */
+    linear-gradient(
+        90deg,
+        var(--lt-teal) 0 33.333%,
+        var(--lt-amber) 33.333% 66.666%,
+        var(--lt-crimson) 66.666% 100%
+      )
+      0 5rem / 100% 3px no-repeat,
+    /* 6152 已知极限：一条虚线 */
+    repeating-linear-gradient(90deg, var(--lt-tick) 0 4px, transparent 4px 8px) 0 10rem / 100% 1px no-repeat,
+    /* 孤星：核 + 十字星芒 + 光晕 */
+    radial-gradient(circle at 0.875rem 1.5rem, var(--lt-star) 0 1.5px, transparent 2px),
+    linear-gradient(var(--lt-star), var(--lt-star)) calc(0.875rem - 5.5px) calc(1.5rem - 0.5px) / 11px 1px no-repeat,
+    linear-gradient(var(--lt-star), var(--lt-star)) calc(0.875rem - 0.5px) calc(1.5rem - 5.5px) / 1px 11px no-repeat,
+    radial-gradient(circle at 0.875rem 1.5rem, var(--lt-star-halo), transparent 1.25rem),
+    /* 竖向光芒：从孤星往下穿过星荚与已知极限 */
+    radial-gradient(ellipse 0.45rem 15rem at 0.875rem 1.5rem, var(--lt-cast-soft), transparent 72%),
+    /* 刻度：长刻度每 40px、短刻度每 8px，贴右缘 */
+    repeating-linear-gradient(180deg, var(--lt-tick) 0 1px, transparent 1px 40px) 100% 0 / 0.75rem 100% repeat-y,
+    repeating-linear-gradient(180deg, var(--lt-tick) 0 1px, transparent 1px 8px) 100% 0 / 0.375rem 100% repeat-y;
+}

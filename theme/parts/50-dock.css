@@ -1,0 +1,485 @@
+/* 孤星主题：侧栏高度计面板（50-dock）
+ * 职责：侧栏底部的一块仪表板 —— 一把高度计（6152 已知极限 → 6972 星荚，尺顶是孤星）、
+ *   读数、万星园的环形图纸、一行摩尔斯电码、任务钟。
+ * 节点由 theme/lt-theme.js 插到 aside[data-observation-sidebar] 里、工具区之前，
+ * 样式全写在本文件；未选中主题、或「侧栏舱室面板」开关关掉时节点根本不存在，
+ * 本片一条规则都不生效。
+ *
+ * 叙事：孤星讲的是「一个人孤独地往上走」。所以这块面板是纵向的 ——
+ *   刻度从下往上数，6152 是莱特夫妇到达过的已知极限，6972 是星荚（阻隔层）的厚度，
+ *   指针从 6152 一路爬到 6972 并突破，尺子顶端那颗星就是「孤星」本身。
+ *   深色模式对应 S 关那套「无尽黑夜里的极简白色符号与摩尔斯电码」，摩尔斯那行拼的是 LONE。
+ *
+ * 放在哪、占多高（1.10.10 的侧栏结构）：
+ *   aside 是 flex 纵向（gap .875rem）：品牌块 / 导航区（max-height:42%、内部滚动）/
+ *   聊天页的会话列表 / 分割线 / 更新 / 工具区。
+ *   面板挂在**工具区之前**（侧栏最底部），flex:1 1 0 吃掉剩余高度，但封顶 22rem ——
+ *   插在导航区后面会把会话列表挤到面板底下，所以不插那儿；封顶是为了不把列表压扁。
+ *   窗口变矮时它是可收缩项，由下面的 @container 分级整层隐藏 —— 面板从不从导航那里抢空间。
+ *
+ * 与邻片的关系：侧栏底色与 token 在 00-shell（面板在侧栏子树里，preamble 已把 --lt-* 翻成深色那套）；
+ * 三色条在 30-stripe；胶片层在 20-film（盖在面板之上）。本片不被任何邻片覆盖。
+ * 本片纪律：颜色只走 var(--lt-*)；橙色不进门（橙只给可操作与当前项）；不写死任何可配置色值。
+ */
+
+/* 高度读数靠 @property 把整数注册成可动画的自定义属性，再用 counter() 取出来 ——
+   纯 CSS 的滚动数字，不靠脚本定时器。门控层会整体跳过 @property。 */
+@property --lt-alt {
+  syntax: '<integer>';
+  inherits: false;
+  initial-value: 6152;
+}
+
+/* ============ 1. 面板本体 ============ */
+/* 外层只负责「占位 + 裁掉放不下的部分」：不写内边距与边框，
+   否则高度被压到 0 时还会剩一条 1px 的边。
+   容器名写死成 lt-dock：下面每一档 @container 都按面板自己的高度判断，
+   不受里面那层环形容器（.lt-ring）影响。 */
+html[data-lt-dock='on'] aside[data-observation-sidebar='true'] > .lt-dock {
+  position: relative;
+  z-index: 10;
+  flex: 1 1 0;
+  height: auto;
+  /* 封顶：贴底的一块最多 22rem，再高就把会话列表压扁了 */
+  max-height: 22rem;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+  user-select: none;
+  container: lt-dock / size;
+}
+
+/* 开关关掉 / 折叠轨：节点通常已被脚本摘掉或没有空间，这里兜底 */
+html[data-lt-dock='off'] .lt-dock,
+aside[data-observation-sidebar='true'][data-collapsed='true'] > .lt-dock {
+  display: none;
+}
+
+/* 内层 = 舱壁镶板：顶上一道接缝，底色比侧栏亮一档 */
+.lt-dock-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.625rem 1rem 0.75rem;
+  border-top: 1px solid var(--lt-line);
+  background: var(--lt-paper-2);
+  color: var(--lt-ink-2);
+  font-family: var(--lt-code);
+  font-size: 0.625rem;
+  letter-spacing: 0.08em;
+}
+
+/* ============ 2. 片头码 ============ */
+.lt-dock-head {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px dashed var(--lt-line-2);
+}
+.lt-dock-name {
+  color: var(--lt-ink);
+  font-family: var(--lt-sub);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  white-space: nowrap;
+}
+.lt-dock-unit {
+  color: var(--lt-ink-2);
+  font-size: 0.5625rem;
+  letter-spacing: 0.16em;
+  white-space: nowrap;
+}
+.lt-dock-unit::before {
+  content: '';
+  display: inline-block;
+  width: 4px;
+  height: 4px;
+  margin-right: 4px;
+  background: var(--lt-teal);
+  vertical-align: 1px;
+}
+
+/* ============ 3. 高度计（唯一可伸缩的一块） ============ */
+.lt-alt {
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 7.75rem) minmax(0, 1fr);
+  gap: 0.75rem;
+}
+.lt-alt-scale {
+  position: relative;
+  /* z-index:0 建一个层叠上下文，标注 / 指针 / 孤星（z-index:1）才压得住刻度那层 ::after */
+  z-index: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+/* 竖向光芒：从尺顶的孤星往下穿过星荚与已知极限（::before 排在最前，垫在刻度下面） */
+.lt-alt-scale::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 0.4rem 70% at 0.5rem 4%, var(--lt-cast-soft), transparent 72%);
+}
+/* 刻度：左缘一把尺，短刻度每 8px、长刻度每 40px */
+.lt-alt-scale::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0.75rem;
+  border-left: 1px solid var(--lt-line-2);
+  background:
+    repeating-linear-gradient(180deg, var(--lt-tick) 0 1px, transparent 1px 40px) 0 0 / 100% 100%,
+    repeating-linear-gradient(180deg, var(--lt-tick) 0 1px, transparent 1px 8px) 0 0 / 0.375rem 100%;
+  background-repeat: repeat-y;
+}
+/* 刻度标注：横线 + 数字 + 名目 */
+.lt-alt-mark {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  transform: translateY(-50%);
+}
+.lt-alt-mark::before {
+  content: '';
+  flex: 0 0 auto;
+  width: 0.75rem;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    var(--lt-teal) 0 33.333%,
+    var(--lt-amber) 33.333% 66.666%,
+    var(--lt-crimson) 66.666% 100%
+  );
+}
+.lt-alt-mark.m6152::before {
+  height: 1px;
+  background: repeating-linear-gradient(90deg, var(--lt-tick) 0 3px, transparent 3px 6px);
+}
+.lt-alt-mark > b {
+  color: var(--lt-ink);
+  font-family: var(--lt-code);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+.lt-alt-mark > em {
+  color: var(--lt-ink-2);
+  font-family: var(--lt-base);
+  font-size: 0.5625rem;
+  font-style: normal;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+/* 6972 星荚：指针抵达时闪两下（与指针、读数同一套时间轴） */
+.lt-alt-mark.m6972 {
+  top: 14%;
+  animation: lt-alt-break 14s linear infinite;
+}
+.lt-alt-mark.m6152 {
+  top: 52%;
+}
+/* 指针：从已知极限爬到星荚并突破（一枚指向右的三角，落在刻度轴上） */
+.lt-alt-pointer {
+  position: absolute;
+  left: 0;
+  top: 52%;
+  z-index: 1;
+  width: 0.5rem;
+  height: 0.5rem;
+  background: var(--lt-ink);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  transform: translateY(-50%);
+  animation: lt-alt-pointer 14s var(--lt-ease) infinite;
+}
+/* 孤星：核 + 十字星芒 + 光晕，挂在尺顶（盒子 1rem 见方，星心在 0.5rem 处） */
+.lt-alt-star {
+  position: absolute;
+  left: 0;
+  top: 4%;
+  z-index: 1;
+  width: 1rem;
+  height: 1rem;
+  transform: translateY(-50%);
+  background:
+    radial-gradient(circle, var(--lt-star) 0 1.5px, transparent 2px),
+    linear-gradient(var(--lt-star), var(--lt-star)) 50% 50% / 11px 1px no-repeat,
+    linear-gradient(var(--lt-star), var(--lt-star)) 50% 50% / 1px 11px no-repeat,
+    radial-gradient(circle, var(--lt-star-halo), transparent 0.5rem);
+}
+
+/* ============ 4. 读数与环形图纸 ============ */
+.lt-alt-side {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.lt-alt-read {
+  display: flex;
+  align-items: baseline;
+  gap: 0.25rem;
+  padding-bottom: 0.375rem;
+  border-bottom: 1px dashed var(--lt-line-2);
+}
+.lt-alt-label {
+  flex: 1 1 auto;
+  font-size: 0.5625rem;
+  letter-spacing: 0.16em;
+}
+.lt-alt-num {
+  --lt-alt: 6152;
+  counter-reset: alt var(--lt-alt);
+  animation: lt-alt-rise 14s var(--lt-ease) infinite;
+  color: var(--lt-ink);
+  font-family: var(--lt-display);
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.lt-alt-num::after {
+  content: counter(alt);
+}
+.lt-alt-unit {
+  font-size: 0.5625rem;
+  letter-spacing: 0.1em;
+}
+
+/* 万星园：环形图纸（01 → 04 的迭代）+ 穹顶那只光眼 */
+.lt-ring {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  display: none;
+  place-items: center;
+  overflow: hidden;
+  container-type: size;
+}
+.lt-ring-box {
+  position: relative;
+  width: min(100cqw, 100cqh, 6.5rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.lt-ring-o {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--lt-line-2);
+  border-radius: 50%;
+  animation: lt-dock-spin 24s linear infinite;
+}
+.lt-ring-o.o2 {
+  inset: 22%;
+  animation-duration: 16s;
+  animation-direction: reverse;
+}
+.lt-ring-o.o3 {
+  inset: 44%;
+  border-style: dashed;
+  animation: none;
+}
+.lt-ring-eye {
+  position: absolute;
+  inset: 41%;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--lt-star) 0 20%, transparent 70%);
+}
+.lt-ring-no {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  color: var(--lt-ink-2);
+  font-size: 0.5625rem;
+  letter-spacing: 0.16em;
+}
+@keyframes lt-dock-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes lt-alt-rise {
+  0%,
+  6% {
+    --lt-alt: 6152;
+  }
+  58%,
+  100% {
+    --lt-alt: 6972;
+  }
+}
+@keyframes lt-alt-pointer {
+  0%,
+  6% {
+    top: 52%;
+  }
+  58%,
+  100% {
+    top: 14%;
+  }
+}
+@keyframes lt-alt-break {
+  0%,
+  54% {
+    opacity: 1;
+  }
+  58% {
+    opacity: 0.4;
+  }
+  62% {
+    opacity: 1;
+  }
+  66% {
+    opacity: 0.4;
+  }
+  70%,
+  100% {
+    opacity: 1;
+  }
+}
+
+/* ============ 5. 摩尔斯电码（拼的是 LONE） ============ */
+.lt-morse {
+  display: none;
+  align-items: center;
+  gap: 0.5rem;
+  padding-top: 0.375rem;
+  border-top: 1px dashed var(--lt-line-2);
+  color: var(--lt-ink-2);
+  font-size: 0.625rem;
+  letter-spacing: 0.24em;
+  white-space: nowrap;
+}
+.lt-morse::before {
+  content: '';
+  flex: 0 0 auto;
+  width: 4px;
+  height: 4px;
+  background: var(--lt-amber);
+}
+.lt-morse > span {
+  animation: lt-dock-morse 3.2s var(--lt-ease) infinite alternate;
+}
+@keyframes lt-dock-morse {
+  from {
+    opacity: 0.4;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ============ 6. 任务钟 ============ */
+.lt-dock-read {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+.lt-clock-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.375rem;
+}
+.lt-clock-tag {
+  font-size: 0.5625rem;
+  letter-spacing: 0.18em;
+}
+.lt-clock {
+  color: var(--lt-ink);
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+.lt-clock-caret {
+  align-self: center;
+  width: 0.5rem;
+  height: 0.875rem;
+  background: var(--lt-teal);
+  animation: lt-dock-blink 1s steps(1) infinite;
+}
+@keyframes lt-dock-blink {
+  50% {
+    opacity: 0;
+  }
+}
+.lt-date-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.5625rem;
+  letter-spacing: 0.14em;
+}
+
+/* ============ 7. 底边三色条 ============ */
+.lt-dock-foot {
+  height: 3px;
+  border-radius: 1px;
+  background: linear-gradient(
+    90deg,
+    var(--lt-teal) 0 33.333%,
+    var(--lt-amber) 33.333% 66.666%,
+    var(--lt-crimson) 66.666% 100%
+  );
+}
+
+/* ============ 8. 按可用高度分级 ============ */
+/* 面板高度由 flex 决定，容器查询才知道「还剩多少」：从最占地方的开始往下摘。
+   整组内容贴着底边排列，摘掉上面几块之后剩下的仍然贴底，不会出现半截悬空。
+   容器名写死成 lt-dock —— 环形图纸那层自己也是个容器，匿名查询会被它抢走。 */
+@container lt-dock (min-height: 19rem) {
+  .lt-morse {
+    display: flex;
+  }
+}
+@container lt-dock (min-height: 16rem) {
+  .lt-ring {
+    display: grid;
+  }
+}
+/* 高度计是这块面板的招牌，能留就留：先摘装饰（摩尔斯、环形图纸、片头码），再摘高度计，最后才轮到任务钟。 */
+@container lt-dock (max-height: 12rem) {
+  .lt-dock-head {
+    display: none;
+  }
+}
+@container lt-dock (max-height: 8rem) {
+  .lt-alt {
+    display: none;
+  }
+}
+@container lt-dock (max-height: 4.5rem) {
+  .lt-dock-body {
+    display: none;
+  }
+}
+
+/* ============ 9. 折叠态（图标轨） ============ */
+/* 折叠后导航区自己 flex:1 吃满，面板拿不到高度；这里兜底整个摘掉 */
+aside[data-observation-sidebar='true'][data-collapsed='true'] > .lt-dock > .lt-dock-body {
+  display: none;
+}
+
+/* ============ 10. 系统「减少动态效果」 ============ */
+@media (prefers-reduced-motion: reduce) {
+  .lt-ring-o,
+  .lt-alt-pointer,
+  .lt-alt-num,
+  .lt-alt-mark.m6972,
+  .lt-morse > span,
+  .lt-clock-caret {
+    animation: none;
+  }
+}

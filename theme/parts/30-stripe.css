@@ -1,0 +1,45 @@
+/* 孤星主题：三色条（30-stripe）
+ * 职责：青 / 黄 / 红竖条 —— 主区左缘、侧栏品牌块左侧。
+ * 三色条的来历：VHS 录像带包装盒上那几条彩带，暗示显像管里射出的三种颜色光线；
+ * 孤星的界面里它贯穿标题与版面，是这套视觉识别最先被认出来的记号。
+ * 1.10.10 起桌面没有独立顶栏，旧「顶栏上沿」一条随之删除。
+ * 开关：html[data-lt-stripe='on'|'off']，由 lt_variants.variant_attrs 写进 <html>。
+ * 与邻片的关系：画在宿主已有的定位元素上（主区 relative、品牌块 relative），
+ * 只加伪元素，不改宿主的 position / overflow。顶部横带与右缘高度计在 40-sky，
+ * 标题上的三色竖条在 45-hierarchy，面板底边那一条在 50-dock。本片不被任何邻片覆盖。
+ * 本片纪律：颜色只走 --lt-teal / --lt-amber / --lt-crimson；条宽固定，不随密度变。
+ */
+
+/* 主区左缘：竖向三段，贯穿整条内容区 */
+html[data-lt-stripe='on'] [data-dashboard-main='true']::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: linear-gradient(
+    180deg,
+    var(--lt-teal) 0 33.333%,
+    var(--lt-amber) 33.333% 66.666%,
+    var(--lt-crimson) 66.666% 100%
+  );
+}
+
+/* 侧栏品牌块：标题左侧的竖条（对应概念图里返回键旁的三色条） */
+html[data-lt-stripe='on'] aside[data-observation-sidebar='true'] [data-observation-brand='true']::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 4px;
+  height: 28px;
+  transform: translateY(-50%);
+  border-radius: 0 2px 2px 0;
+  background: linear-gradient(
+    180deg,
+    var(--lt-teal) 0 33.333%,
+    var(--lt-amber) 33.333% 66.666%,
+    var(--lt-crimson) 66.666% 100%
+  );
+}

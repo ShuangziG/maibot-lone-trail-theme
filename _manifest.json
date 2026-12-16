@@ -1,0 +1,45 @@
+{
+  "manifest_version": 2,
+  "id": "maibot-lone-trail-theme",
+  "name": "孤星主题",
+  "version": "0.3.1",
+  "description": "MaiBot Dashboard 的注入式 WebUI 主题，题材取自《明日方舟》四周年活动「孤星 / LONE TRAIL」。浅色是活动主页那套微微泛黄的聚酯白，深色是 S 关那套无尽黑夜里的极简白色符号；青黄红三色条贯穿版面，橙色只留给可操作与当前项。主区背后是顶上一道半调天幕与右缘一把高度计（6152 已知极限 / 6972 星荚，尺顶是孤星），侧栏底部是同一把高度计的仪表板。作为界面风格的一张卡片供用户选择：未选中时界面与官方完全一致，选中后生效；七个外观开关（accent/tone/stripe/crt/density/motion/dock）热更新即时生效。",
+  "author": {
+    "name": "Evil双子",
+    "url": "https://github.com/ShuangziG"
+  },
+  "license": "MIT",
+  "host_application": {
+    "min_version": "1.4.0",
+    "max_version": "1.4.99"
+  },
+  "sdk": {
+    "min_version": "2.0.0",
+    "max_version": "2.99.99"
+  },
+  "dependencies": [],
+  "plugin_type": "extension",
+  "capabilities": [
+    "declarative_basic"
+  ],
+  "i18n": {
+    "default_locale": "zh-CN",
+    "supported_locales": [
+      "zh-CN"
+    ]
+  },
+  "display": {
+    "icon": {
+      "type": "local",
+      "value": "icon.png",
+      "fallback": "palette",
+      "background": "#0A0B0D"
+    }
+  },
+  "urls": {
+    "repository": "https://github.com/ShuangziG/maibot-lone-trail-theme",
+    "homepage": "https://github.com/ShuangziG/maibot-lone-trail-theme",
+    "documentation": "https://github.com/ShuangziG/maibot-lone-trail-theme/blob/main/README.md",
+    "issues": "https://github.com/ShuangziG/maibot-lone-trail-theme/issues"
+  }
+}

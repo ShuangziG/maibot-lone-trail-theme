@@ -1,0 +1,50 @@
+/* 孤星主题：胶片层（20-film）
+ * 职责：扫描线 + 柱镜光栅 + 暗角 + 颗粒的整页 overlay；「平静」动效档。
+ * 开关：html[data-lt-crt='on'|'soft'|'off']、html[data-lt-motion='full'|'calm']，
+ *       由 lt_variants.variant_attrs 写进 <html>。
+ * 与邻片的关系：overlay 盖在所有内容之上（z-index 高于宿主弹层），但 pointer-events:none，
+ * 不拦截任何点击；样式挂在 body 的两个伪元素上，宿主没有占用它们。
+ * 浓度取向：孤星的界面是干净的（克制、留白、平面），所以这一层只做「有那个时代的空气」，
+ * 不做「满屏显像管」—— 扫描线与光栅都很淡，长时间阅读可以调到「淡」或「关」。
+ * 本片纪律：浓度只走 --lt-scan / --lt-grate / --lt-vig / --lt-grain-op，不写死色值。
+ */
+
+/* 扫描线 + 光栅 + 暗角：「开」与「淡」都有，区别只在扫描线与光栅的浓度（浓度在 preamble 里按模式给） */
+html[data-lt-crt='on'] body::after,
+html[data-lt-crt='soft'] body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(180deg, rgba(0, 0, 0, var(--lt-scan)) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, var(--lt-grate)) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse 88% 88% at 50% 46%, transparent 58%, var(--lt-vig) 100%);
+}
+/* 「淡」档：暗角留着，扫描线与光栅减半 */
+html[data-lt-crt='soft'] body::after {
+  background:
+    repeating-linear-gradient(180deg, rgba(0, 0, 0, calc(var(--lt-scan) / 2)) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse 88% 88% at 50% 46%, transparent 58%, var(--lt-vig) 100%);
+}
+
+/* 颗粒：只给「开」档。SVG 噪点 + overlay 混合，浅色下自动变淡 */
+html[data-lt-crt='on'] body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  pointer-events: none;
+  opacity: var(--lt-grain-op);
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* 平静档：关掉全部过渡与动画，只留硬切 */
+html[data-lt-motion='calm'] *,
+html[data-lt-motion='calm'] *::before,
+html[data-lt-motion='calm'] *::after {
+  transition: none !important;
+  animation: none !important;
+}

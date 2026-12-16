@@ -1,0 +1,157 @@
+/* 孤星主题：外壳层（00-shell）
+ * 职责：页面骨架、侧栏（恒深）、主区底色、页标题字体、滚动条、选中色。
+ * 1.10.10 起桌面没有独立顶栏（侧栏自带品牌区，页面各自带 header），
+ * 旧版的 header / logo 钩子已删除，本片只认 [data-observation-*]。
+ * 变量（--lt-* 与宿主 token）由 lt_variants.build_preamble 注入在本块之前；
+ * 宿主把 --color-* / --layout-* / --animation-* 写在 <html> 行内样式上，
+ * 所以 preamble 里的覆盖一律 !important；分片里的规则靠门控前缀提高特异性，不靠 !important
+ * （本片只有主区底色那一条例外：宿主把它的底色挂在 :root[data-dashboard-style=…] 上，特异性更高）。
+ * 与邻片的关系：控件皮肤在 10-controls（侧栏里的控件靠 preamble 的子树 token 自动跟随深色）；
+ * 胶片层（扫描线 / 光栅 / 暗角 / 颗粒）在 20-film；三色条在 30-stripe；
+ * 天幕半调与右缘高度计在 40-sky（挂在 shell 的两个伪元素上，主区透明才看得见）；
+ * 主区层次在 45-hierarchy；侧栏高度计面板在 50-dock；风格卡片在 60-stylecard。
+ * 本片纪律：只写 var(--lt-*) 与宿主 token，不写死任何可配置色值。
+ */
+
+/* ============ 0. 基底 ============ */
+html {
+  font-synthesis: none;
+  font-variant-numeric: tabular-nums;
+}
+body {
+  background: var(--lt-paper) !important;
+  color: var(--lt-ink) !important;
+  font-family: var(--lt-base);
+}
+[data-dashboard-shell='true'] {
+  background: var(--lt-paper);
+  color: var(--lt-ink);
+}
+/* 主区透明：底色交给 shell，40-sky 画在 shell 的伪元素上才能跟着视口固定（主区是滚动容器，
+   画在主区背景层上的东西会随内容一起滚走）。宿主在现代风格下给主区挂了
+   :root[data-dashboard-style=modern] [data-dashboard-main=true]{background-color:var(--m-surface-page)}，
+   特异性 (0,3,0) 高于门控前缀 (0,2,1)，所以这一条必须 !important。 */
+[data-dashboard-main='true'] {
+  background-color: transparent !important;
+}
+::selection {
+  background: color-mix(in srgb, var(--lt-accent) 34%, transparent);
+  color: var(--lt-ink);
+}
+
+/* ============ 1. 侧栏：恒深（aside[data-observation-sidebar]，flex 纵向） ============ */
+/* 侧栏是「深色圆角胶囊配米白字」那套界面件：浅色模式下它也恒深，浅色只影响主区。 */
+aside[data-observation-sidebar='true'] {
+  background: var(--lt-side-bg);
+  background-image: none;
+  color: var(--lt-side-ink);
+  border-right: 1px solid var(--lt-side-line);
+  box-shadow: none;
+}
+/* 导航项：当前项 = 橙色左条 + 淡橙底 + 橙图标（不是整块橙底，侧栏太窄会糊） */
+aside[data-observation-sidebar='true'] [data-observation-key='true'] {
+  border-radius: 6px;
+  color: var(--lt-side-mute);
+  box-shadow: none;
+  transition: background-color 120ms var(--lt-ease), color 120ms var(--lt-ease);
+}
+aside[data-observation-sidebar='true'] [data-observation-key='true']:hover {
+  background: var(--lt-side-hover);
+  color: var(--lt-side-ink);
+}
+aside[data-observation-sidebar='true'] [data-observation-key='true'][data-active='true'] {
+  background: color-mix(in srgb, var(--lt-accent) 16%, transparent);
+  color: var(--lt-side-ink);
+  box-shadow: inset 3px 0 0 var(--lt-accent);
+  font-weight: 700;
+}
+aside[data-observation-sidebar='true'] [data-observation-key='true'][data-active='true'] svg {
+  color: var(--lt-accent);
+}
+aside[data-observation-sidebar='true'] [data-observation-key='true'][data-active='true'] svg[data-color-icon] {
+  color: initial;
+}
+aside[data-observation-sidebar='true'] [data-observation-key-label='true'] {
+  letter-spacing: 0.02em;
+}
+/* 分区标题：宽字距小字，像磁带盒侧面的片头码 */
+aside[data-observation-sidebar='true'] [data-observation-section-title='true'] {
+  color: var(--lt-side-mute);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+/* 侧栏里的分割线：跟着侧栏的深色线走 */
+aside[data-observation-sidebar='true'] [data-observation-rule='true'],
+aside[data-observation-sidebar='true'] [data-dashboard-separator='true'] {
+  border-color: var(--lt-side-line);
+  background: none;
+}
+
+/* ============ 1a. 侧栏里的 --obs-* 变量：在侧栏上重新声明一遍 ============ */
+/* 宿主把整套 --obs-*（侧栏底、导航键 / 图标键的墨色与底色、输入底、铭牌……）声明在
+   [data-observation-shell] 上，值写成 hsl(var(--muted-foreground)) 这类引用。
+   自定义属性在**声明它的那个元素上**就把 var() 解析完了，继承进侧栏时不会重新求值 ——
+   于是浅色模式下，侧栏里的图标键（折叠键、底部工具区的搜索 / 文档 / 深浅切换）拿到的仍是
+   浅色那套墨色：黑底上的深灰字，色差太小，看起来就是「按钮消失了」。
+   在 aside 上按侧栏自己的深色 token 重新声明一遍，这些变量才会跟着侧栏恒深走。 */
+aside[data-observation-sidebar='true'] {
+  --obs-side-bg: var(--lt-side-bg);
+  --obs-side-border: 1px solid var(--lt-side-line);
+  --obs-side-shadow: none;
+  --obs-key-bg: transparent;
+  --obs-key-border: 1px solid transparent;
+  --obs-key-ink: var(--lt-side-mute);
+  --obs-key-hover: var(--lt-side-hover);
+  --obs-key-shadow: none;
+  --obs-key-on-bg: color-mix(in srgb, var(--lt-accent) 16%, transparent);
+  --obs-key-on-border: 1px solid color-mix(in srgb, var(--lt-accent) 32%, transparent);
+  --obs-key-on-ink: var(--lt-accent);
+  --obs-key-on-shadow: none;
+  --obs-label-ink: var(--lt-side-mute);
+  --obs-input-bg: var(--lt-side-hover);
+  --obs-input-border: 1px solid var(--lt-side-line);
+  --obs-edit: var(--lt-accent);
+  --obs-plate-bg: var(--lt-side-ink);
+  --obs-plate-ink: var(--lt-side-bg);
+}
+
+/* ============ 1b. 标识区：品牌块（data-observation-brand） ============ */
+/* 标题字：logo 上的 MAIBOT 铭牌用标题字体 */
+aside[data-observation-sidebar='true'] [data-observation-logo-plate='true'] {
+  font-family: var(--lt-display);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--lt-side-ink);
+  background: none;
+  -webkit-text-fill-color: var(--lt-side-ink);
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+}
+/* logo 三格 mark：改成青 / 黄 / 红各一格（对应三色条） */
+aside[data-observation-sidebar='true'] [data-observation-logo-mark='true'] > span:nth-child(1) {
+  background: var(--lt-teal);
+}
+aside[data-observation-sidebar='true'] [data-observation-logo-mark='true'] > span:nth-child(2) {
+  background: var(--lt-amber);
+}
+aside[data-observation-sidebar='true'] [data-observation-logo-mark='true'] > span:nth-child(3) {
+  background: var(--lt-crimson);
+}
+
+/* ============ 3. 标题与滚动条 ============ */
+[data-dashboard-main='true'] h1 {
+  font-family: var(--lt-display);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+[data-dashboard-card-title='true'] {
+  font-family: var(--lt-sub);
+  letter-spacing: 0.02em;
+}
+[data-dashboard-scrollbar-thumb='true'] {
+  background: var(--lt-line-2);
+  border-radius: 9999px;
+}
