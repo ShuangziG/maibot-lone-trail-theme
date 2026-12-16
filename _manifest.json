@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "id": "maibot-lone-trail-theme",
-  "name": "孤星主题",
+  "name": "明日方舟孤星主题",
   "version": "0.3.2",
   "description": "MaiBot Dashboard 的注入式 WebUI 主题，题材取自《明日方舟》四周年活动「孤星 / LONE TRAIL」。作为界面风格的一张卡片供用户选择：未选中时界面与官方完全一致，选中后生效。",
   "author": {
